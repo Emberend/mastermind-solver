@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""余烬炼金求解器的本地图形界面。"""
+"""Mastermind 求解器的本地图形界面。"""
 import math
 import queue
 import threading
@@ -12,13 +12,13 @@ import solver
 class Session:
     def __init__(self, m, labels, only_a):
         if not 1 <= m <= 16 or not 1 <= len(labels) <= 12:
-            raise ValueError('象征数须为 1 至 16，材料须有 1 至 12 个（用空格分隔）。')
+            raise ValueError('内容种类数须为 1 至 16，位置须有 1 至 12 个（用空格分隔）。')
         self.m, self.labels, self.only_a = m, tuple(labels), only_a
         self.n = len(labels)
         self.groups = solver.parse_groups(labels, self.n)
         count = math.prod(math.comb(m + len(g) - 1, len(g)) for g in self.groups)
         if count > 16384:
-            raise ValueError(f'这个配方有 {count:,} 个候选，超过图形版上限 16,384。请核对材料分组和象征数。')
+            raise ValueError(f'这个配方有 {count:,} 个候选，超过图形版上限 16,384。请核对位置分组和内容种类数。')
         self.all = self.remaining = solver.build_candidates(m, self.groups)
         self.history = []
 
@@ -32,7 +32,7 @@ class Session:
 
     def submit(self, guess, a, b=None):
         if len(guess) != self.n or not all(0 <= v < self.m for v in guess):
-            raise ValueError('摆法中的象征编号不合法。')
+            raise ValueError('摆法中的编号不合法。')
         if not 0 <= a <= self.n or (not self.only_a and (b is None or not 0 <= b <= self.n - a)):
             raise ValueError('斑点数不合法：数量不能为负，合计不能超过材料数。')
         left = [c for c in self.remaining if solver.feedback_matches(c, guess, self.groups, a, b, self.only_a)]
@@ -69,7 +69,7 @@ class Window:
         self.mode = tk.StringVar(root, 'AB')
         self.status = tk.StringVar(root)
         self.notice = tk.StringVar(root)
-        root.title('余烬 · 炼金求解器')
+        root.title('Mastermind 求解器')
         root.geometry(f'760x{min(660, root.winfo_screenheight()-100)}')
         root.minsize(540, 420)
         root.configure(bg=PAPER)
@@ -91,7 +91,7 @@ class Window:
         mark.pack(side='left', padx=(0, 10))
         for x,y,c in [(1,1,GREEN),(18,1,'#b77b46'),(1,18,'#87a99b'),(18,18,'#32413d')]:
             mark.create_polygon(x+7,y,x+14,y+7,x+7,y+14,x,y+7,fill=c)
-        self.label(header,'炼金求解器',16,bold=True).pack(side='left')
+        self.label(header,'Mastermind 求解器',16,bold=True).pack(side='left')
         self.label(header,'',10,color=GREEN,variable=self.status).pack(side='right')
         tk.Frame(root, bg=LINE, height=1).pack(fill='x')
         viewport = tk.Frame(root, bg=PAPER)
@@ -164,16 +164,16 @@ class Window:
         self.clear(); self.status.set('配方设置')
         self.label(self.page,'设置配方',18,bold=True).pack(anchor='w',pady=(0,12))
         nums = self.row(pady=(0,12))
-        self.label(nums,'象征种类').grid(row=0,column=0,sticky='w')
-        self.label(nums,'基座数量').grid(row=0,column=1,sticky='w')
+        self.label(nums,'内容种类').grid(row=0,column=0,sticky='w')
+        self.label(nums,'位置数量').grid(row=0,column=1,sticky='w')
         for i,(v,limit) in enumerate(((self.m,16),(self.n,12))):
             box = ttk.Spinbox(nums,from_=1,to=limit,textvariable=v,width=7,font=self.face(12))
             box.grid(row=1,column=i,sticky='w',padx=(0,30),pady=(3,0))
             if i: self.n_box = box
-        self.label(self.page,'材料分组',11,bold=True).pack(anchor='w')
+        self.label(self.page,'位置分组',11,bold=True).pack(anchor='w')
         self.choices(self.row(pady=(4,6)),self.pattern,[('全不同','distinct'),('全相同','same'),('自定义','custom')],self.pattern_changed)
         self.custom_row = tk.Frame(self.page,bg=PAPER)
-        self.label(self.custom_row,'按基座顺序填写，相同材料用同一名称').pack(anchor='w')
+        self.label(self.custom_row,'按位置顺序填写，同一分组用同一名称').pack(anchor='w')
         entry = ttk.Entry(self.custom_row,textvariable=self.labels,font=self.face(11)); entry.pack(fill='x',pady=(4,6))
         self.mode_title = self.label(self.page,'反馈模式',11,bold=True)
         self.mode_title.pack(anchor='w',pady=(8,0))
@@ -204,11 +204,11 @@ class Window:
                 labels = self.labels.get().split()
             else:
                 n = int(self.n.get())
-                if not 1 <= n <= 12: raise ValueError('基座数量须为 1 至 12。')
+                if not 1 <= n <= 12: raise ValueError('位置数量须为 1 至 12。')
                 labels = [('a' if self.pattern.get()=='same' else chr(97+i)) for i in range(n)]
             self.session = Session(int(self.m.get()),labels,self.mode.get()=='A')
         except ValueError as exc:
-            self.tell('象征数和基座数量须为整数。' if 'invalid literal' in str(exc) else str(exc),True); return
+            self.tell('内容种类数和位置数量须为整数。' if 'invalid literal' in str(exc) else str(exc),True); return
         self.won = False
         self.recommend()
 
@@ -243,7 +243,7 @@ class Window:
         self.status.set(f'已完成  ·  {len(s.history)} 轮' if self.won else f'剩余候选  {len(s.remaining):,}')
         info = self.row()
         mode = '仅 A' if s.only_a else '完整 A/B'
-        self.label(info,f'{s.m} 种象征   /   {s.n} 个基座   /   {mode}',color=MUTED).pack(side='left')
+        self.label(info,f'{s.m} 种内容   /   {s.n} 个位置   /   {mode}',color=MUTED).pack(side='left')
         self.button(info,'新配方',self.new_recipe).pack(side='right')
         title = self.row(pady=(9,5))
         name = ('最终答案' if self.won else '正在推演' if self.busy else '实际摆法' if self.was_edited
@@ -259,7 +259,7 @@ class Window:
             self.draw_tiles()
         if not self.won and not self.busy:
             self.scores = {}
-            for kind, title_text in [('A','荧光 A'),('B','淡色 B')]:
+            for kind, title_text in [('A','A'),('B','B')]:
                 if kind=='B' and s.only_a: continue
                 row = self.row(pady=2)
                 self.label(row,title_text,bold=True,width=7).grid(row=0,column=0,sticky='w')
@@ -272,7 +272,7 @@ class Window:
         actions = self.row(pady=(6,0))
         if not self.won and not self.busy:
             self.button(actions,'提交反馈',self.submit,True).pack(side='left')
-            self.button(actions,'已炼成',lambda:self.submit(True)).pack(side='left',padx=6)
+            self.button(actions,'已猜中',lambda:self.submit(True)).pack(side='left',padx=6)
         if self.won:
             self.label(actions,f'{len(s.history)} 轮完成   ·   {len(s.all):,} 个候选缩至 1 个',color=GREEN,bold=True).pack(side='left')
         if s.history and not self.busy: self.button(actions,'撤销上一轮',self.undo).pack(side='right')
@@ -295,7 +295,7 @@ class Window:
                                        direction='below',cursor='hand2',takefocus=True,indicatoron=True,anchor='w')
                 menu = tk.Menu(number,tearoff=False,font=self.face(11))
                 for v in range(s.m):
-                    menu.add_command(label=f'象征 {v}',command=lambda idx=i,x=v:self.change(idx,x),columnbreak=(v==8))
+                    menu.add_command(label=str(v),command=lambda idx=i,x=v:self.change(idx,x),columnbreak=(v==8))
                 number.configure(menu=menu)
             number.pack(fill='x'); self.tiles.append(number)
 
@@ -314,7 +314,7 @@ class Window:
         else: self.b=v
         reset = self.a+self.b>self.session.n
         if reset: self.b=0
-        self.paint_scores(); self.tell('已将 B 清零：A 与 B 的和不能超过基座数量。' if reset else '')
+        self.paint_scores(); self.tell('已将 B 清零：A 与 B 的和不能超过位置数量。' if reset else '')
 
     def paint_scores(self):
         for (k,v),btn in self.scores.items():
@@ -344,8 +344,8 @@ class Window:
         tk.Frame(self.page,bg=LINE,height=1).pack(fill='x',pady=(4,8))
         self.label(self.page,'猜测记录',12,bold=True).pack(anchor='w',pady=(0,5))
         log = self.row()
-        keys = [('round','轮次',52),('guess','实际摆法',172),('a','荧光 A',64)]
-        if not s.only_a: keys.append(('b','淡色 B',64))
+        keys = [('round','轮次',52),('guess','实际摆法',172),('a','A',64)]
+        if not s.only_a: keys.append(('b','B',64))
         keys.append(('left','剩余候选',82))
         rows = len(s.history)
         self.table = ttk.Treeview(log,columns=[k for k,t,w in keys],show='headings',height=min(5,rows))
