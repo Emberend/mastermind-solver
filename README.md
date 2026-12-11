@@ -1,5 +1,7 @@
 # Mastermind 求解器（支持部分反馈）
 
+![构建 Windows 可执行文件](https://github.com/Emberend/mastermind-solver/actions/workflows/build-windows.yml/badge.svg)
+
 一个小工具，用来解 Mastermind（猜密码 / 珠玑妙算）类的谜题。
 
 写它是因为玩 Embers Rekindled 的炼金台时，标准求解器给出的结果对不上，才发现那个玩法有两处和教科书版本不一样：
