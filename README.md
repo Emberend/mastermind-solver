@@ -36,9 +36,9 @@
 
 ### 直接用现成的 Windows 程序
 
-在 [Releases](https://github.com/Emberend/mastermind-solver/releases) 下载 `MastermindSolver.exe`，双击即可，不需要装 Python。
+在 [Releases](https://github.com/Emberend/mastermind-solver/releases) 下载 `MastermindSolver.exe`（约 11 MB），双击即可，不需要装 Python。
 
-程序没有签名，Windows 可能弹出「已保护你的电脑」；点「更多信息 → 仍要运行」即可。也可以自己从源码构建（见 `build.md`）。
+程序没有代码签名，Windows 可能弹出「已保护你的电脑」；点「更多信息 → 仍要运行」即可。也可以自己从源码构建（见 `build.md`）。
 
 ### 从源码运行
 
