@@ -3,6 +3,7 @@ import json
 import os
 import collections
 import sys
+import tempfile
 from typing import List, Tuple, Dict
 
 Color = int
@@ -154,7 +155,12 @@ def get_first_guess(
     signature = "_".join("-".join(map(str, group)) for group in groups)
     base_dir = os.path.dirname(os.path.abspath(__file__))
     cache_dir = os.path.join(base_dir, "cache")
-    os.makedirs(cache_dir, exist_ok=True)
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+    except OSError:
+        # 打包成单文件后程序目录可能只读，缓存不是必需功能
+        cache_dir = os.path.join(tempfile.gettempdir(), "mastermind-solver-cache")
+        os.makedirs(cache_dir, exist_ok=True)
     suffix = "_a" if only_a else ""
     filename = os.path.join(
         cache_dir, f"first_guess_{m}_{n}_{signature}{suffix}.json"

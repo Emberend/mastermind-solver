@@ -2,6 +2,7 @@
 """Mastermind 求解器的本地图形界面。"""
 import math
 import queue
+import sys
 import threading
 import tkinter as tk
 from tkinter import font, messagebox, ttk
@@ -364,6 +365,18 @@ class Window:
 
 
 if __name__ == '__main__':
+    # --windowed 打包后没有标准输出，print 会因 stdout 为 None 而报错
+    if sys.stdout is None or sys.stderr is None:
+        import io
+        sink = io.StringIO()
+        sys.stdout = sys.stdout or sink
+        sys.stderr = sys.stderr or sink
+    if sys.platform == 'win32':
+        try:
+            import ctypes
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except Exception:
+            pass
     root = tk.Tk()
     Window(root)
     root.mainloop()
