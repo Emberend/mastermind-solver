@@ -1,8 +1,6 @@
 __pycache__/
 *.pyc
 cache/
-legacy/
-*.desktop
 build/
 dist/
 *.spec

@@ -43,7 +43,7 @@
 | **Windows**（64 位） | `MastermindSolver-windows-x64.exe` | 双击运行 |
 | **Linux**（x86-64） | `MastermindSolver-linux-x64` | `chmod +x` 后双击或终端运行 |
 
-Windows 版没有代码签名，可能弹出「已保护你的电脑」；点「更多信息 → 仍要运行」即可。Linux 版在 Ubuntu 22.04 上构建，需要图形桌面环境。
+Windows 版没有代码签名，可能弹出「已保护你的电脑」；点「更多信息 → 仍要运行」即可。Linux 版在 Ubuntu 22.04 上构建，需要图形桌面环境（X11 或 Wayland 下的 XWayland）；22.04 及更新的发行版可直接运行，更老的发行版通常也能用。
 
 也可以自己从源码构建，见 `build.md`。
 
@@ -62,14 +62,6 @@ python3 gui.py
 5. 之前已经猜过的轮次不用重做，点位置上的数字改成当时的摆法再提交即可；输错可以「撤销上一轮」。
 
 最终答案可以一键复制。推演记录只保留在当前窗口内，关闭就没了。
-
-想在应用菜单里加一个启动项，可以运行：
-
-```bash
-./install_launcher.sh
-```
-
-它会在 `~/.local/share/applications/` 下生成指向当前目录的启动器。
 
 ## 终端版
 
@@ -119,7 +111,6 @@ python3 solver.py
 
 - `solver.py`：求解核心，也是终端版入口；
 - `gui.py`：图形界面；
-- `install_launcher.sh`：生成本地应用启动器；
 - `cache/`：首猜缓存，可随时删除。
 
 ## 许可
