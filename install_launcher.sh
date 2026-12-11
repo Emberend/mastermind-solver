@@ -9,8 +9,8 @@ mkdir -p "$(dirname "$target")"
 cat > "$target" <<EOF
 [Desktop Entry]
 Type=Application
-Name=余烬炼金求解器
-Comment=按基座摆法与斑点反馈推算炼金配方
+Name=Mastermind 求解器
+Comment=支持位置分组与仅 A 反馈的猜密码求解器
 Exec=python3 "$here/gui.py"
 Icon=accessories-calculator
 Terminal=false
