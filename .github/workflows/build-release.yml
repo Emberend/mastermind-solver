@@ -1,0 +1,93 @@
+name: 构建发行版
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: 构建 ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows x64
+            artifact: MastermindSolver-windows-x64.exe
+            built: dist/MastermindSolver.exe
+          - os: ubuntu-22.04
+            label: Linux x64
+            artifact: MastermindSolver-linux-x64
+            built: dist/MastermindSolver
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装 Tk 与 PyInstaller
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq python3-tk tk libtk8.6
+          fi
+          python -m pip install --upgrade pip pyinstaller
+          python -c "import tkinter; print('Tk', tkinter.TkVersion)"
+
+      - name: 冒烟测试（求解核心）
+        run: python -c "import solver; g=solver.parse_groups(list('aabc'),4); c=solver.build_candidates(5,g); print(len(c), solver.calculate_feedback((3,4,1,4),(0,0,1,1),g))"
+
+      - name: 构建单文件窗口程序
+        shell: bash
+        run: pyinstaller --noconfirm --clean --onefile --windowed --name MastermindSolver gui.py
+
+      - name: 改名并检查产物
+        shell: bash
+        run: |
+          mv "${{ matrix.built }}" "${{ matrix.artifact }}"
+          ls -l "${{ matrix.artifact }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.artifact }}
+
+  release:
+    name: 发布
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          body: |
+            ## 下载
+
+            | 平台 | 文件 | 说明 |
+            | --- | --- | --- |
+            | **Windows**（64 位） | `MastermindSolver-windows-x64.exe` | 双击运行，不需要安装 Python |
+            | **Linux**（x86-64） | `MastermindSolver-linux-x64` | `chmod +x` 后双击或在终端运行 |
+
+            ### 说明
+
+            - 两个文件都是单文件程序，不需要额外依赖，也不需要联网；
+            - Windows 版没有代码签名，首次运行可能提示「已保护你的电脑」，点「更多信息 → 仍要运行」；
+            - Linux 版在 Ubuntu 22.04 上构建，需要图形桌面环境（X11 或 Wayland 下的 XWayland）；较新的发行版兼容性更好；
+            - 也可以直接用源码运行：`python3 gui.py`。
+          files: |
+            dist/MastermindSolver-windows-x64.exe
+            dist/MastermindSolver-linux-x64

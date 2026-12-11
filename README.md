@@ -1,6 +1,6 @@
 # Mastermind 求解器（支持部分反馈）
 
-![构建 Windows 可执行文件](https://github.com/Emberend/mastermind-solver/actions/workflows/build-windows.yml/badge.svg)
+![构建发行版](https://github.com/Emberend/mastermind-solver/actions/workflows/build-release.yml/badge.svg)
 
 一个小工具，用来解 Mastermind（猜密码 / 珠玑妙算）类的谜题。
 
@@ -34,11 +34,18 @@
 
 ## 图形版
 
-### 直接用现成的 Windows 程序
+### 直接下载现成程序
 
-在 [Releases](https://github.com/Emberend/mastermind-solver/releases) 下载 `MastermindSolver.exe`（约 11 MB），双击即可，不需要装 Python。
+在 [Releases](https://github.com/Emberend/mastermind-solver/releases/latest) 下载对应平台的文件，都不需要安装 Python：
 
-程序没有代码签名，Windows 可能弹出「已保护你的电脑」；点「更多信息 → 仍要运行」即可。也可以自己从源码构建（见 `build.md`）。
+| 平台 | 文件 | 说明 |
+| --- | --- | --- |
+| **Windows**（64 位） | `MastermindSolver-windows-x64.exe` | 双击运行 |
+| **Linux**（x86-64） | `MastermindSolver-linux-x64` | `chmod +x` 后双击或终端运行 |
+
+Windows 版没有代码签名，可能弹出「已保护你的电脑」；点「更多信息 → 仍要运行」即可。Linux 版在 Ubuntu 22.04 上构建，需要图形桌面环境。
+
+也可以自己从源码构建，见 `build.md`。
 
 ### 从源码运行
 
